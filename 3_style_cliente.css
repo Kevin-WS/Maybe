@@ -114,8 +114,8 @@ body {
 .header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  justify-content: center;
+  gap: 18px;
   padding-top: 16px;
   padding-bottom: 16px;
   flex-wrap: wrap;
@@ -165,7 +165,7 @@ body {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
