@@ -94,7 +94,7 @@
 
   const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const initiallyVisibleMenuItems = 4;
-  let selectedMenuIndex = 1;
+  let selectedMenuIndex = 0;
   let menuIsExpanded = false;
   let menuVisibilityTimeout = 0;
   let recordIsPlaying = false;
@@ -307,7 +307,7 @@
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("vitrola-modal-open");
-    recordIsPlaying = Boolean(menuItems[selectedMenuIndex].music) && !reducedMotionPreference.matches;
+    recordIsPlaying = false;
     updatePlaybackControls();
     closeButton.focus();
   }

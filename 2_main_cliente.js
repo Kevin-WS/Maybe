@@ -187,6 +187,7 @@ const resultsCounter = document.getElementById("resultsCounter");
 const catalogHeading = document.getElementById("catalogHeading");
 const emptyState = document.getElementById("emptyState");
 const searchInput = document.getElementById("searchInput");
+const searchForm = document.getElementById("searchForm");
 const sortSelect = document.getElementById("sortSelect");
 const navLinks = document.querySelectorAll(".nav-link[data-filter-type]");
 const curationPills = document.querySelectorAll(".pill");
@@ -386,6 +387,11 @@ searchInput.addEventListener("input", (e) => {
   renderCatalog();
 });
 
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  document.getElementById("catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 sortSelect.addEventListener("change", (e) => {
   state.sort = e.target.value;
   renderCatalog();
@@ -409,6 +415,59 @@ document.getElementById("resetFiltersBrand").addEventListener("click", (e) => {
   e.preventDefault();
   resetAllFilters();
 });
+
+// Mude para false para desativar o som global dos botões.
+const BUTTON_CLICK_SOUND_ENABLED = true;
+const ButtonAudioContext = window.AudioContext || window.webkitAudioContext;
+let buttonAudioContext = null;
+
+function playButtonClickSound() {
+  if (!ButtonAudioContext) {
+    console.error("Este navegador não oferece suporte ao efeito sonoro dos botões.");
+    return;
+  }
+
+  if (!buttonAudioContext) buttonAudioContext = new ButtonAudioContext();
+
+  const playTone = () => {
+    const oscillator = buttonAudioContext.createOscillator();
+    const volume = buttonAudioContext.createGain();
+    const startTime = buttonAudioContext.currentTime;
+
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(1500, startTime);
+    oscillator.frequency.exponentialRampToValueAtTime(550, startTime + 0.05);
+    volume.gain.setValueAtTime(0.0001, startTime);
+    volume.gain.linearRampToValueAtTime(0.14, startTime + 0.002);
+    volume.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.075);
+    oscillator.connect(volume);
+    volume.connect(buttonAudioContext.destination);
+    oscillator.start(startTime);
+    oscillator.stop(startTime + 0.08);
+  };
+
+  if (buttonAudioContext.state === "suspended") {
+    buttonAudioContext.resume().then(playTone).catch((error) => {
+      if (error.name !== "NotAllowedError") {
+        console.error(`Não foi possível iniciar o efeito sonoro: ${error.message}`);
+      }
+    });
+  } else {
+    playTone();
+  }
+}
+
+document.addEventListener("click", (event) => {
+  if (
+    BUTTON_CLICK_SOUND_ENABLED &&
+    event.target instanceof Element &&
+    event.target.closest(
+      'button, a[href], [role="button"], input[type="button"], input[type="submit"], input[type="reset"]'
+    )
+  ) {
+    playButtonClickSound();
+  }
+}, true);
 
 /* Delegação de eventos para os botões de consulta/contato */
 document.addEventListener("click", (e) => {
